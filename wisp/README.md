@@ -1,6 +1,6 @@
 # WISP — Node 1 evidence pack
 
-Working copy of the Xen-Fi / Maurice analysis, moved into the workspace on
+Working copy of the Xen-Fi / Maurice analysis, copied into the workspace on
 2026-11-28. The vault holds the decisions and distilled facts; this folder holds
 the raw evidence, the scripts, and the reports that support them.
 
