@@ -1,0 +1,2 @@
+date,cycle_day,wan_up,wan_latency_ms,wan_loss_pct,fup_gb,fup_pct,days_to_fup,active_users,sales,gross_ugx,net_ugx,vouchers_sold,voucher_stock,float_ugx,session_lost_pct,aps_offline,complaints,notes
+2026-11-28,28,yes,TBD,TBD,868,58,15,14,14,13000,12330,9,764,23246,87,0,2,EXAMPLE - partial day; Night Owl still live; default credentials still on

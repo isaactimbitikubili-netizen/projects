@@ -1,0 +1,45 @@
+layer,metric_id,metric,definition,unit,source,method,frequency,green,amber,red,owner,notes
+L0 Asset,L0-1,assets_recorded,Devices in the register / devices physically present,%,asset_register.csv,Quarterly physical count,monthly,100%,90-99%,<90%,Admin,Start with 15 known assets
+L0 Asset,L0-2,topology_mapped,Every AP has a documented uplink and mode (AP/router/repeater),%,site map,Walk the site and label each box,quarterly,100%,50-99%,<50%,Admin,11 APs on 4 LAN ports means a switch or wireless repeating - confirm
+L0 Asset,L0-3,firmware_inventory,Devices with known firmware version,%,asset register,Login or label check,quarterly,100%,70-99%,<70%,Admin,RB951 may be EOL
+L0 Asset,L0-4,credential_register,Devices with unique credentials stored safely,%,password manager,Audit,quarterly,100%,70-99%,<70%,Admin,No shared/default passwords
+L1 Availability,L1-1,wan_up,WAN reachable,%,RB951 netwatch / MTN app,SNMP or ping 8.8.8.8,continuous,>99.5%,98-99.5%,<98%,Operator,37-day takedown already happened once
+L1 Availability,L1-2,core_uptime,RB951 uptime,days,RB951,SNMP / system resource,continuous,>30,7-30,<7,Admin,Low uptime = reboots or power
+L1 Availability,L1-3,ap_reachable,APs responding to ping,%,monitoring box,ICMP every 5 min,continuous,100%,90-99%,<90%,Admin,Unmanaged APs are a blind spot
+L1 Availability,L1-4,core_reboots,Core reboots in 30 days,count,RB951 logs,Log parse,monthly,0,1-2,>2,Admin,Correlate with power/heat
+L2 Capacity,L2-1,fup_gb_used,Data used in current 30-day cycle,GB,MTN app / portal,Manual or API,daily,<1050 GB,1050-1350 GB,>1350 GB,Operator,100 Mbps plan = 1.5 TB FUP
+L2 Capacity,L2-2,fup_pct,FUP used / 1.5 TB,%,calculated,GB / 1500,daily,<70%,70-90%,>90%,Operator,At 100% speed drops to 2 Mbps
+L2 Capacity,L2-3,days_to_fup,Days until FUP at current daily average,days,calculated,(1500 - used) / daily avg,daily,>10,5-10,<5,Operator,Alert at 5 days
+L2 Capacity,L2-4,active_users,Concurrent hotspot users,count,Xen-Fi / RB951 hotspot active,SNMP or dashboard,continuous,>80% baseline,50-80%,<50%,Operator,Baseline 436 monthly / 14 concurrent
+L2 Capacity,L2-5,clients_per_ap,Clients associated per AP,count,DHCP/ARP or AP admin,SNMP/DHCP lease count,weekly,<15,15-25,>25,Admin,2.4 GHz degrades above ~20
+L2 Capacity,L2-6,peak_throughput,Peak WAN throughput,Mbps,RB951 interface counters,SNMP 5-min poll,daily,>70,40-70,<40,Operator,100 Mbps line; 10/100 ports cap at ~94
+L2 Capacity,L2-7,channel_utilization,2.4 GHz airtime utilization (proxy),%,phone survey / RB951 scan,Wi-Fi analyzer at peak,weekly,<50%,50-70%,>70%,Admin,Unmanaged APs cannot report this
+L3 Quality,L3-1,latency,Median WAN RTT,ms,monitoring box,ICMP 1.1.1.1,daily,<50,50-100,>100,Operator,Peak-hour number matters
+L3 Quality,L3-2,loss,Packet loss to WAN,%,monitoring box,ICMP 100 pings,daily,<1%,1-3%,>3%,Operator,
+L3 Quality,L3-3,jitter,RTT variation,ms,monitoring box,ICMP,daily,<20,20-50,>50,Operator,VoIP/gaming sensitivity
+L3 Quality,L3-4,session_lost,Sessions ending "Lost",%,Xen-Fi usage,Session termination report,weekly,<10%,10-30%,>30%,Admin,Current 87% is the drop-rate complaint
+L3 Quality,L3-5,auth_success,Successful authentications,%,Xen-Fi / RADIUS,Auth logs,daily,>98%,95-98%,<95%,Admin,
+L3 Quality,L3-6,avg_session_min,Average session duration,min,Xen-Fi usage,Report,weekly,>60,30-60,<30,Admin,Current 1h29m
+L3 Quality,L3-7,complaints_week,Customer complaints logged,count,WhatsApp/complaint log,Manual,weekly,0-2,3-5,>5,Operator,Tag by slowness/reach/drop
+L4 Commercial,L4-1,sales_per_day,Sales per day,count,Xen-Fi export,Daily sum,daily,>20,15-20,<15,Operator,Break-even ~20-24/day
+L4 Commercial,L4-2,gross_ugx,Gross sales,UGX,Xen-Fi export,Sum,daily,track vs baseline,,,Operator,Baseline 4.48m lifetime
+L4 Commercial,L4-3,net_ugx,Net after commissions,UGX,Xen-Fi + fee model,Sum,daily,track vs baseline,,,Operator,94.7% blended keep
+L4 Commercial,L4-4,arpu_ugx,Net revenue per active user,UGX/month,Xen-Fi,Net / active users,monthly,>1000,700-1000,<700,Operator,Current ~851
+L4 Commercial,L4-5,voucher_share,Share of sales that are vouchers,%,Xen-Fi,Sales by channel,weekly,>60%,40-60%,<40%,Operator,Voucher avoids 10% + 110-120
+L4 Commercial,L4-6,voucher_stock_days,Days of voucher stock left,days,stock count,Stock / daily sales,weekly,>21,7-21,<7,Operator,764 left at 10.3/day = 74 days
+L4 Commercial,L4-7,float_days,Days of operating cash,days,MM float + bank,Float / daily cost,daily,>5,2-5,<2,Owner,"Closing 23,246 is ~1.5 days"
+L4 Commercial,L4-8,topup_success,Successful MM top-ups,%,gateway logs,Report,daily,>95%,90-95%,<95%,Operator,
+L5 Power/Physical,L5-1,mains_up,Grid availability,%,smart plug/manual,Log,weekly,>95%,90-95%,<90%,Admin,
+L5 Power/Physical,L5-2,enclosure_temp,Inside enclosure temperature,deg C,sensor/manual,Thermometer at 14:00,weekly,<40,40-50,>50,Admin,Sealed box in sun can exceed 60
+L5 Power/Physical,L5-3,battery_voltage,Battery voltage,VDC,inverter/sensor,Manual,weekly,>12.0,11.5-12.0,<11.5,Admin,If solar/UPS installed
+L5 Power/Physical,L5-4,psu_condition,PSU and mains connection condition,status,visual,Inspection,monthly,all OK,some worn,taped/exposed,Admin,Photo shows heated cable taped to adapter prongs
+L5 Power/Physical,L5-5,cable_condition,Ethernet/antenna condition,status,visual,Inspection,monthly,all crimped,some exposed,many exposed,Admin,Photo shows stripped pairs
+L6 Security/Compliance,L6-1,default_creds,Devices with default credentials,count,audit,Login test,quarterly,0,0,>0,Admin,RB951 and APs currently default
+L6 Security/Compliance,L6-2,wps_enabled,Devices with WPS on,count,audit,Admin UI,quarterly,0,0,>0,Admin,Disable WPS
+L6 Security/Compliance,L6-3,wan_admin,Admin UI exposed on WAN,count,audit,External scan,quarterly,0,0,>0,Admin,Disable remote admin
+L6 Security/Compliance,L6-4,firmware_behind,Devices one or more versions behind,count,audit,Compare vendor,quarterly,0,1,>1,Admin,RB951 may be EOL
+L6 Security/Compliance,L6-5,type_approved,Models with UCC type approval,%,certificates,Check UCC list,quarterly,100%,50-99%,<50%,Owner,Required before import/use
+L6 Security/Compliance,L6-6,agency_status,ISP agency/licence status,status,contract,Check,monthly,signed,in progress,none,Owner,UCC deadline 12 Dec 2026
+L7 Governance,L7-1,change_log,Changes logged with who/what/when,%,change log,Audit,monthly,100%,50-99%,<50%,Admin,No silent package changes
+L7 Governance,L7-2,package_approvals,Package changes with second approval,%,change log,Audit,monthly,all,some,none,Owner,Night Owl was unilateral
+L7 Governance,L7-3,related_party_disclosure,Admin/owner related-party usage disclosed,status,disclosure,Annual/monthly,monthly,done,scheduled,not done,Owner,Current Night Owl benefit

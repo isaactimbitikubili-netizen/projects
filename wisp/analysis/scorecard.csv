@@ -1,0 +1,14 @@
+area,weight_pct,reference,current,score_0_3,weighted_score,evidence,target_90d,priority
+Licensing,15,Agency of licensed ISP or communal/regional licence,Grey reseller; Dec 12 deadline,0,0,"Network taken down in October for 37 days due to UCC fear; no agency contract",Agency signed; type approvals; KYC pack,P0
+Backhaul,15,100-200 Mbps business fibre or wholesale,MTN 100 Mbps / 1.5 TB FUP,2,10,"110k/month plan; throttle to 2 Mbps at 1.5 TB; resale prohibited",200 Mbps / 2 TB or agency wholesale,P0
+Edge,10,MikroTik L009 or RB5009,MikroTik RB951Ui-2HnD,1,3.3,"2012-era 2.4 GHz, 10/100, 2x2; default creds on label",L009/RB5009 core,P1
+Access,10,4-6x 5 GHz managed APs,11x Mercury MW325R + TP-Link TL-WR840N,1,3.3,"All 2.4 GHz consumer routers, unmanaged, plastic boxes; Nokia Beacon faulty",4-6x 5 GHz APs in Block B,P1
+Billing,10,RADIUS-enforced packages,Xen-Fi frontend only,1,3.3,"Night Owl not backend-configured; package promise not enforced",RADIUS profiles for every package,P0
+Vouchers,5,Mixed denominations; thermal print,Daily Normal only,1,1.7,"764 left at 10.3/day; 500 tier is MM-only and loses 26-27% to telco",Mixed batch + agent POS,P1
+Payments,5,MoMo + vouchers + batch/agent float,Per-transaction MM,2,3.3,"10% operator + 110-120 customer-side; no batch purchase",Batch/agent float model,P1
+Monitoring,10,LibreNMS/Zabbix + session accounting,None,0,0,"87% Lost sessions; no alerts; unmanaged APs invisible",SNMP + ping + daily log,P0
+Power,5,Solar/UPS per site,Unknown,0,0,"No visibility; plastic boxes in sun; taped prong connection",Solar/UPS + temp sensor,P2
+Physical,5,IP65 ventilated enclosure + surge,Plastic junction boxes,0,0,"Indoor routers in sealed boxes; PSU inside; antennas through holes; exposed pairs",Proper enclosures + surge + PoE,P0
+Security,5,Unique creds / WPA2 / no WPS,Default creds printed on labels,0,0,"RB951 admin/<redacted>; TP-Link <redacted>; Mercury default SSID",Harden all devices,P0
+Governance,5,Dual approval / audit log / disclosure,Admin set Night Owl for own benefit,0,0,"42 of 64 Night Owl units; 70.5 GB; 8.1% of network",Disclose + reverse + dual approval,P0
+TOTAL,100,,,25.0,,,80.0,

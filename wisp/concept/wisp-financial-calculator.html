@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WISP Financial Calculator — Peri-Urban Wi-Fi Resale Pilot</title>
+<style>
+  :root{
+    --bg:#f1f3f5; --surface:#ffffff; --surface-2:#f8f9fa; --text:#16181b; --text-dim:#5b6168;
+    --border:#d8dce1; --momo:#ea7c1f; --momo-bg:#fff1e2; --paper:#1a8a4a; --paper-bg:#e6f7ec;
+    --fixed:#6b7280; --fixed-bg:#eef0f2; --alert:#d6342c; --alert-bg:#fdeceb; --accent:#2457c7;
+    --shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.06);
+    --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  }
+  [data-theme="dark"]{
+    --bg:#101214; --surface:#191c1f; --surface-2:#1f2327; --text:#e7e9ea; --text-dim:#9aa2ab;
+    --border:#30353b; --momo:#ff9a3d; --momo-bg:#3a2510; --paper:#39d179; --paper-bg:#0f2f1b;
+    --fixed:#9aa2ab; --fixed-bg:#23262a; --alert:#ff5d53; --alert-bg:#3a1512; --accent:#6ea0ff;
+    --shadow: 0 1px 3px rgba(0,0,0,.4);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--bg); color:var(--text); font-family:var(--mono);
+    font-size:13px; line-height:1.45;
+  }
+  header{
+    display:flex; flex-wrap:wrap; align-items:center; gap:10px; justify-content:space-between;
+    padding:12px 16px; background:var(--surface); border-bottom:1px solid var(--border);
+    position:sticky; top:0; z-index:50;
+  }
+  header h1{font-size:15px; margin:0; letter-spacing:.3px;}
+  header .sub{color:var(--text-dim); font-size:11px;}
+  .toolbar{display:flex; flex-wrap:wrap; gap:6px;}
+  button, .btn{
+    font-family:var(--mono); font-size:11.5px; background:var(--surface-2); color:var(--text);
+    border:1px solid var(--border); padding:6px 10px; border-radius:5px; cursor:pointer;
+  }
+  button:hover{border-color:var(--accent);}
+  button.primary{background:var(--accent); color:#fff; border-color:var(--accent);}
+  button.danger{color:var(--alert); border-color:var(--alert);}
+  .layout{display:grid; grid-template-columns: 380px 1fr; gap:14px; padding:14px; align-items:start;}
+  @media (max-width: 960px){ .layout{grid-template-columns: 1fr;} }
+  .panel{background:var(--surface); border:1px solid var(--border); border-radius:8px; box-shadow:var(--shadow);}
+  .panel-pad{padding:12px 14px;}
+  details{border-bottom:1px solid var(--border);}
+  details:last-child{border-bottom:none;}
+  details summary{
+    padding:10px 14px; cursor:pointer; font-weight:700; font-size:12px; text-transform:uppercase;
+    letter-spacing:.5px; color:var(--text); background:var(--surface-2); list-style:none;
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  summary::-webkit-details-marker{display:none;}
+  summary:after{content:"▸"; transition:transform .15s; color:var(--text-dim);}
+  details[open] summary:after{transform:rotate(90deg);}
+  .field-grid{padding:12px 14px; display:grid; gap:9px;}
+  .field{display:grid; grid-template-columns: 1fr 100px; gap:8px; align-items:center;}
+  .field label{color:var(--text-dim); font-size:11.5px;}
+  input[type=number], input[type=text]{
+    font-family:var(--mono); background:var(--bg); color:var(--text); border:1px solid var(--border);
+    border-radius:5px; padding:5px 7px; width:100%; font-size:12px;
+  }
+  input[type=range]{width:100%; accent-color:var(--accent);}
+  .mix-row{display:grid; gap:4px; padding:4px 0;}
+  .mix-row .mix-top{display:flex; justify-content:space-between; font-size:11.5px; color:var(--text-dim);}
+  .mix-row .mix-top b{color:var(--text);}
+  .mix-total{font-size:11px; padding:4px 14px 10px; color:var(--text-dim);}
+  .hint{font-size:10.5px; color:var(--text-dim); padding:0 14px 10px;}
+  h2.sec-title{font-size:13px; margin:0 0 10px; text-transform:uppercase; letter-spacing:.6px; color:var(--text-dim); border-bottom:1px dashed var(--border); padding-bottom:6px;}
+  .cards{display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px; margin-bottom:16px;}
+  .card{border:1px solid var(--border); border-radius:8px; padding:10px 12px; background:var(--surface-2);}
+  .card .k{font-size:10.5px; color:var(--text-dim); text-transform:uppercase; letter-spacing:.4px;}
+  .card .v{font-size:19px; font-weight:700; margin-top:3px;}
+  .card.momo{border-left:4px solid var(--momo);}
+  .card.paper{border-left:4px solid var(--paper);}
+  .card.fixed{border-left:4px solid var(--fixed);}
+  .tag-momo{color:var(--momo);}
+  .tag-paper{color:var(--paper);}
+  .tag-fixed{color:var(--fixed);}
+  .tag-alert{color:var(--alert);}
+  table{border-collapse:collapse; width:100%; font-size:11.5px; margin-bottom:8px;}
+  th,td{border:1px solid var(--border); padding:6px 7px; text-align:right; white-space:nowrap;}
+  th{background:var(--surface-2); color:var(--text-dim); font-weight:700; cursor:help; text-align:right;}
+  td:first-child, th:first-child{text-align:left;}
+  tbody tr:hover{background:var(--surface-2);}
+  .col-momo{background:var(--momo-bg);}
+  .col-paper{background:var(--paper-bg);}
+  .table-wrap{overflow-x:auto; margin-bottom:18px;}
+  .section{margin-bottom:22px;}
+  .pill{display:inline-block; padding:2px 8px; border-radius:20px; font-size:10.5px; font-weight:700;}
+  .pill.momo{background:var(--momo-bg); color:var(--momo);}
+  .pill.paper{background:var(--paper-bg); color:var(--paper);}
+  .mixbars{display:grid; gap:6px; margin:10px 0;}
+  .mixbar-row{display:grid; grid-template-columns:90px 1fr 60px; gap:8px; align-items:center; font-size:11.5px;}
+  .mixbar-track{height:10px; background:var(--bg); border-radius:6px; overflow:hidden; border:1px solid var(--border);}
+  .mixbar-fill{height:100%; background:var(--accent);}
+  .variant-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:12px;}
+  .variant-card{border:1px solid var(--border); border-radius:8px; padding:10px 12px; background:var(--surface-2);}
+  .variant-card h3{font-size:12px; margin:0 0 6px;}
+  .variant-card p{margin:4px 0; font-size:11.5px; color:var(--text-dim);}
+  .variant-card .line{display:flex; justify-content:space-between; font-size:11.5px; padding:2px 0;}
+  canvas{width:100%; height:220px; display:block; background:var(--surface-2); border:1px solid var(--border); border-radius:8px;}
+  .legend{display:flex; gap:14px; font-size:11px; margin-top:6px;}
+  .legend span{display:inline-flex; align-items:center; gap:5px;}
+  .dot{width:9px; height:9px; border-radius:50%; display:inline-block;}
+  footer{padding:14px; text-align:center; color:var(--text-dim); font-size:10.5px;}
+  .na{color:var(--alert); font-weight:700;}
+  #importFile{display:none;}
+  @media print{
+    header .toolbar, #leftPanel, .no-print {display:none !important;}
+    .layout{grid-template-columns:1fr; padding:0;}
+    body{background:#fff;}
+    .panel{box-shadow:none; border:none;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>📶 WISP Financial Calculator</h1>
+    <div class="sub">Peri-urban Wi-Fi resale pilot — break-even &amp; sales targets</div>
+  </div>
+  <div class="toolbar no-print">
+    <button id="themeToggle" title="Toggle dark mode">🌓 Theme</button>
+    <button id="shareBtn" title="Copy shareable link with current state">🔗 Copy Link</button>
+    <button id="exportBtn" title="Download current config as JSON">⬇ Export</button>
+    <button id="importBtn" title="Load config from JSON">⬆ Import</button>
+    <input type="file" id="importFile" accept="application/json">
+    <button id="printBtn" title="Clean print layout">🖨 Print View</button>
+    <button id="resetBtn" class="danger" title="Reset all inputs to default pilot assumptions">↺ Reset</button>
+  </div>
+</header>
+
+<div class="layout">
+
+  <!-- LEFT PANEL: INPUTS -->
+  <div class="panel" id="leftPanel">
+    <details open>
+      <summary>Fixed Costs (Monthly)</summary>
+      <div class="field-grid">
+        <div class="field">
+          <label title="Includes 18% VAT">Backhaul (incl. VAT)</label>
+          <input type="number" id="backhaul" step="1000" value="550000">
+        </div>
+        <div class="field">
+          <label>Power / Maintenance / Contingency</label>
+          <input type="number" id="power" step="1000" value="200000">
+        </div>
+      </div>
+      <div class="hint">Monthly Fixed = Backhaul + Power. Daily Fixed = Monthly ÷ 30.</div>
+    </details>
+
+    <details open>
+      <summary>Tax &amp; Platform Fees</summary>
+      <div class="field-grid">
+        <div class="field">
+          <label title="Statutory tax applied to gross revenue">Tax on Gross (%)</label>
+          <input type="number" id="taxRate" step="0.5" value="14">
+        </div>
+        <div class="field">
+          <label title="Mobile Money platform / agent fee">MoMo Platform Fee (%)</label>
+          <input type="number" id="momoFee" step="0.5" value="10">
+        </div>
+        <div class="field">
+          <label title="Cash / paper voucher platform fee">Paper Platform Fee (%)</label>
+          <input type="number" id="paperFee" step="0.5" value="5">
+        </div>
+        <div class="field">
+          <label title="Flat fee per MoMo cash-out, optional">MoMo Withdrawal Fee (UGX)</label>
+          <input type="number" id="withdrawalFee" step="100" value="0">
+        </div>
+      </div>
+    </details>
+
+    <details open>
+      <summary>Pricing Tiers (Retail, UGX)</summary>
+      <div class="field-grid" id="priceInputs"></div>
+    </details>
+
+    <details open>
+      <summary>Daily Mix (d4 / d12 / d24)</summary>
+      <div class="field-grid" id="mixInputs"></div>
+      <div class="mix-total">Total: <b id="mixTotal">100</b>% (auto-normalizes to 100%)</div>
+    </details>
+  </div>
+
+  <!-- RIGHT PANEL: OUTPUTS -->
+  <div class="panel panel-pad" id="rightPanel">
+
+    <div class="section">
+      <h2 class="sec-title">A. Summary</h2>
+      <div class="cards" id="summaryCards"></div>
+    </div>
+
+    <div class="section">
+      <h2 class="sec-title">B. Single-Tier Break-Even</h2>
+      <div class="table-wrap">
+        <table id="breakEvenTable"></table>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2 class="sec-title">C. Mixed Daily Scenario (d4 / d12 / d24)</h2>
+      <div class="mixbars" id="mixBars"></div>
+      <div class="cards" id="mixCards"></div>
+      <div class="table-wrap">
+        <table id="mixTable"></table>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2 class="sec-title">D. Weekly / Monthly Subscriber Targets</h2>
+      <div class="table-wrap">
+        <table id="subsTable"></table>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2 class="sec-title">E. Variant Economics <span style="font-weight:400; color:var(--text-dim); text-transform:none;">(informational — not in break-even mix)</span></h2>
+      <div class="variant-grid" id="variantGrid"></div>
+    </div>
+
+    <div class="section">
+      <h2 class="sec-title">F. Sensitivity — Vouchers/Day Needed vs Power/Maintenance Cost</h2>
+      <canvas id="sparkline" width="800" height="220"></canvas>
+      <div class="legend">
+        <span><i class="dot" style="background:var(--momo)"></i>MoMo (blended mix)</span>
+        <span><i class="dot" style="background:var(--paper)"></i>Paper (blended mix)</span>
+        <span><i class="dot" style="background:var(--accent)"></i>Current setting</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<footer>WISP Financial Calculator — all figures in UGX. State is encoded in the URL hash for sharing. Works fully offline.</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  const TIERS = {
+    d4:  {label:"4-Hour",      hours:4,   devices:1},
+    d12: {label:"12-Hour",     hours:12,  devices:1},
+    d24: {label:"24-Hour",     hours:24,  devices:1},
+    wk1: {label:"Weekly Std",  hours:168, devices:1},
+    wk2: {label:"Weekly Prem", hours:168, devices:2},
+    mo1: {label:"Monthly Std", hours:720, devices:1},
+    mo2: {label:"Monthly Prem",hours:720, devices:2}
+  };
+  const TIER_ORDER = ["d4","d12","d24","wk1","wk2","mo1","mo2"];
+  const DAILY_TIERS = ["d4","d12","d24"];
+  const SUB_TIERS = ["wk1","wk2","mo1","mo2"];
+
+  const DEFAULTS = {
+    backhaul: 550000,
+    power: 200000,
+    taxRate: 0.14,
+    momoFee: 0.10,
+    paperFee: 0.05,
+    withdrawalFee: 0,
+    prices: {d4:500, d12:1000, d24:1500, wk1:5000, wk2:7000, mo1:18000, mo2:25000},
+    mix: {d4:33, d12:33, d24:34}
+  };
+
+  let state = JSON.parse(JSON.stringify(DEFAULTS));
+
+  // ---------- helpers ----------
+  function fmt(n){
+    if (n === Infinity || n === -Infinity || isNaN(n)) return "∞";
+    return Math.round(n).toLocaleString("en-US");
+  }
+  function pct(n){ return (n*100).toFixed(0) + "%"; }
+  function round1(n){ return Math.round(n*10)/10; }
+  function clamp(v,min,max){ return Math.max(min, Math.min(max, v)); }
+
+  // ---------- core calculations ----------
+  function calc(){
+    const monthlyFixed = state.backhaul + state.power;
+    const dailyFixed = monthlyFixed / 30;
+    const keepMoMo = 1 - state.momoFee - state.taxRate;
+    const keepPaper = 1 - state.paperFee - state.taxRate;
+    const grossDayMoMo = dailyFixed / keepMoMo;
+    const grossDayPaper = dailyFixed / keepPaper;
+
+    const tiers = {};
+    TIER_ORDER.forEach(k=>{
+      const retail = state.prices[k];
+      const netMoMo = retail*keepMoMo - state.withdrawalFee;
+      const netPaper = retail*keepPaper;
+      const unitsMoMo = netMoMo > 0 ? Math.ceil(dailyFixed/netMoMo) : Infinity;
+      const unitsPaper = netPaper > 0 ? Math.ceil(dailyFixed/netPaper) : Infinity;
+      const grossMoMo = isFinite(unitsMoMo) ? unitsMoMo*retail : Infinity;
+      const grossPaper = isFinite(unitsPaper) ? unitsPaper*retail : Infinity;
+      const subsMoMo = netMoMo > 0 ? Math.ceil(monthlyFixed/netMoMo) : Infinity;
+      const subsPaper = netPaper > 0 ? Math.ceil(monthlyFixed/netPaper) : Infinity;
+      tiers[k] = {retail, netMoMo, netPaper, unitsMoMo, unitsPaper, grossMoMo, grossPaper, subsMoMo, subsPaper};
+    });
+
+    // mixed daily scenario
+    const mixFrac = {};
+    let mixSum = DAILY_TIERS.reduce((s,k)=>s+state.mix[k],0) || 100;
+    DAILY_TIERS.forEach(k=> mixFrac[k] = state.mix[k]/mixSum );
+
+    let blendedNetMoMo = 0, blendedNetPaper = 0;
+    DAILY_TIERS.forEach(k=>{
+      blendedNetMoMo += mixFrac[k]*tiers[k].netMoMo;
+      blendedNetPaper += mixFrac[k]*tiers[k].netPaper;
+    });
+    const vouchersDayMoMo = blendedNetMoMo>0 ? Math.ceil(dailyFixed/blendedNetMoMo) : Infinity;
+    const vouchersDayPaper = blendedNetPaper>0 ? Math.ceil(dailyFixed/blendedNetPaper) : Infinity;
+    const perTierMoMo = {}, perTierPaper = {};
+    DAILY_TIERS.forEach(k=>{
+      perTierMoMo[k] = isFinite(vouchersDayMoMo) ? Math.round(vouchersDayMoMo*mixFrac[k]) : Infinity;
+      perTierPaper[k] = isFinite(vouchersDayPaper) ? Math.round(vouchersDayPaper*mixFrac[k]) : Infinity;
+    });
+
+    let blendedAvgRetail = 0;
+    DAILY_TIERS.forEach(k=>{ blendedAvgRetail += mixFrac[k]*tiers[k].retail; });
+    const blendedGrossDayMoMo = isFinite(vouchersDayMoMo) ? vouchersDayMoMo*blendedAvgRetail : Infinity;
+    const blendedGrossDayPaper = isFinite(vouchersDayPaper) ? vouchersDayPaper*blendedAvgRetail : Infinity;
+
+    return {
+      monthlyFixed, dailyFixed, keepMoMo, keepPaper, grossDayMoMo, grossDayPaper,
+      tiers, mixFrac, blendedNetMoMo, blendedNetPaper, vouchersDayMoMo, vouchersDayPaper,
+      perTierMoMo, perTierPaper, blendedAvgRetail, blendedGrossDayMoMo, blendedGrossDayPaper
+    };
+  }
+
+  // ---------- render: left panel builders ----------
+  const priceInputsEl = document.getElementById("priceInputs");
+  const mixInputsEl = document.getElementById("mixInputs");
+
+  function buildPriceInputs(){
+    priceInputsEl.innerHTML = "";
+    TIER_ORDER.forEach(k=>{
+      const t = TIERS[k];
+      const row = document.createElement("div");
+      row.className = "field";
+      row.innerHTML = `<label title="${t.hours}h, ${t.devices} device(s)">${t.label} (${k})</label>
+        <input type="number" step="100" id="price_${k}" value="${state.prices[k]}">`;
+      priceInputsEl.appendChild(row);
+      row.querySelector("input").addEventListener("input", e=>{
+        state.prices[k] = parseFloat(e.target.value)||0;
+        renderAll();
+      });
+    });
+  }
+
+  function buildMixInputs(){
+    mixInputsEl.innerHTML = "";
+    DAILY_TIERS.forEach(k=>{
+      const row = document.createElement("div");
+      row.className = "mix-row";
+      row.innerHTML = `
+        <div class="mix-top"><span>${TIERS[k].label}</span><b id="mixval_${k}">${round1(state.mix[k])}%</b></div>
+        <input type="range" min="0" max="100" step="1" id="mixrange_${k}" value="${Math.round(state.mix[k])}">
+      `;
+      mixInputsEl.appendChild(row);
+      row.querySelector("input").addEventListener("input", e=>{
+        setMix(k, parseFloat(e.target.value));
+        syncMixUI();
+        renderAll();
+      });
+    });
+  }
+
+  function setMix(key, value){
+    value = clamp(value,0,100);
+    const others = DAILY_TIERS.filter(k=>k!==key);
+    const remaining = 100-value;
+    const otherSum = others.reduce((s,k)=>s+state.mix[k],0);
+    if (otherSum <= 0){
+      others.forEach(k=> state.mix[k] = remaining/others.length);
+    } else {
+      others.forEach(k=> state.mix[k] = remaining*(state.mix[k]/otherSum));
+    }
+    state.mix[key] = value;
+    // fix rounding drift so values sum to exactly 100
+    const sum = DAILY_TIERS.reduce((s,k)=>s+state.mix[k],0);
+    const diff = 100 - sum;
+    state.mix[others[others.length-1]] += diff;
+  }
+
+  function syncMixUI(){
+    DAILY_TIERS.forEach(k=>{
+      document.getElementById(`mixval_${k}`).textContent = round1(state.mix[k]) + "%";
+      document.getElementById(`mixrange_${k}`).value = Math.round(state.mix[k]);
+    });
+    document.getElementById("mixTotal").textContent =
+      round1(DAILY_TIERS.reduce((s,k)=>s+state.mix[k],0));
+  }
+
+  // ---------- render: right panel ----------
+  function renderSummary(c){
+    const el = document.getElementById("summaryCards");
+    el.innerHTML = `
+      <div class="card fixed">
+        <div class="k">Daily Fixed Cost</div>
+        <div class="v">${fmt(c.dailyFixed)}</div>
+      </div>
+      <div class="card momo">
+        <div class="k">Keep Rate — MoMo</div>
+        <div class="v tag-momo">${pct(c.keepMoMo)}</div>
+      </div>
+      <div class="card paper">
+        <div class="k">Keep Rate — Paper</div>
+        <div class="v tag-paper">${pct(c.keepPaper)}</div>
+      </div>
+      <div class="card momo">
+        <div class="k">Required Gross/Day — MoMo</div>
+        <div class="v tag-momo">${fmt(c.grossDayMoMo)}</div>
+      </div>
+      <div class="card paper">
+        <div class="k">Required Gross/Day — Paper</div>
+        <div class="v tag-paper">${fmt(c.grossDayPaper)}</div>
+      </div>
+      <div class="card fixed" title="Blended Gross/Day = Vouchers/Day (mix) × weighted avg retail, shown for MoMo channel">
+        <div class="k">Required Gross/Day — Blended (MoMo)</div>
+        <div class="v">${isFinite(c.blendedGrossDayMoMo)?fmt(c.blendedGrossDayMoMo):'∞'}</div>
+      </div>
+      <div class="card fixed" title="Blended Gross/Day = Vouchers/Day (mix) × weighted avg retail, shown for Paper channel">
+        <div class="k">Required Gross/Day — Blended (Paper)</div>
+        <div class="v">${isFinite(c.blendedGrossDayPaper)?fmt(c.blendedGrossDayPaper):'∞'}</div>
+      </div>
+    `;
+  }
+
+  function tooltipFor(col){
+    const tips = {
+      retail: "Retail price charged to end customer (UGX)",
+      netMoMo: "Net = Retail × (1 - MoMo Fee - Tax) - Withdrawal Fee",
+      unitsMoMo: "Units/Day = ceil( Daily Fixed ÷ Net MoMo )",
+      grossMoMo: "Gross/Day = Units/Day × Retail",
+      netPaper: "Net = Retail × (1 - Paper Fee - Tax)",
+      unitsPaper: "Units/Day = ceil( Daily Fixed ÷ Net Paper )",
+      grossPaper: "Gross/Day = Units/Day × Retail",
+      subsMoMo: "Subs/Month = ceil( Monthly Fixed ÷ Net MoMo )",
+      subsPaper: "Subs/Month = ceil( Monthly Fixed ÷ Net Paper )"
+    };
+    return tips[col]||"";
+  }
+
+  function renderBreakEven(c){
+    let html = `<thead><tr>
+      <th>Tier</th>
+      <th title="${tooltipFor('retail')}">Retail</th>
+      <th title="${tooltipFor('netMoMo')}" class="col-momo">Net (MoMo)</th>
+      <th title="${tooltipFor('unitsMoMo')}" class="col-momo">Units/Day (MoMo)</th>
+      <th title="${tooltipFor('grossMoMo')}" class="col-momo">Gross/Day (MoMo)</th>
+      <th title="${tooltipFor('netPaper')}" class="col-paper">Net (Paper)</th>
+      <th title="${tooltipFor('unitsPaper')}" class="col-paper">Units/Day (Paper)</th>
+      <th title="${tooltipFor('grossPaper')}" class="col-paper">Gross/Day (Paper)</th>
+    </tr></thead><tbody>`;
+    TIER_ORDER.forEach(k=>{
+      const t = c.tiers[k];
+      html += `<tr>
+        <td>${TIERS[k].label}<br><span style="color:var(--text-dim); font-size:10px;">${TIERS[k].hours}h · ${TIERS[k].devices}dev</span></td>
+        <td>${fmt(t.retail)}</td>
+        <td class="col-momo">${t.netMoMo>0?fmt(t.netMoMo):'<span class="na">n/a</span>'}</td>
+        <td class="col-momo">${isFinite(t.unitsMoMo)?fmt(t.unitsMoMo):'<span class="na">∞</span>'}</td>
+        <td class="col-momo">${isFinite(t.grossMoMo)?fmt(t.grossMoMo):'<span class="na">∞</span>'}</td>
+        <td class="col-paper">${t.netPaper>0?fmt(t.netPaper):'<span class="na">n/a</span>'}</td>
+        <td class="col-paper">${isFinite(t.unitsPaper)?fmt(t.unitsPaper):'<span class="na">∞</span>'}</td>
+        <td class="col-paper">${isFinite(t.grossPaper)?fmt(t.grossPaper):'<span class="na">∞</span>'}</td>
+      </tr>`;
+    });
+    html += "</tbody>";
+    document.getElementById("breakEvenTable").innerHTML = html;
+  }
+
+  function renderMixSection(c){
+    const barsEl = document.getElementById("mixBars");
+    barsEl.innerHTML = DAILY_TIERS.map(k=>`
+      <div class="mixbar-row">
+        <span>${TIERS[k].label}</span>
+        <div class="mixbar-track"><div class="mixbar-fill" style="width:${c.mixFrac[k]*100}%"></div></div>
+        <span>${round1(c.mixFrac[k]*100)}%</span>
+      </div>`).join("");
+
+    document.getElementById("mixCards").innerHTML = `
+      <div class="card momo">
+        <div class="k">Blended Net — MoMo</div>
+        <div class="v tag-momo">${fmt(c.blendedNetMoMo)}</div>
+      </div>
+      <div class="card paper">
+        <div class="k">Blended Net — Paper</div>
+        <div class="v tag-paper">${fmt(c.blendedNetPaper)}</div>
+      </div>
+      <div class="card momo">
+        <div class="k">Total Vouchers/Day — MoMo</div>
+        <div class="v tag-momo">${isFinite(c.vouchersDayMoMo)?fmt(c.vouchersDayMoMo):'∞'}</div>
+      </div>
+      <div class="card paper">
+        <div class="k">Total Vouchers/Day — Paper</div>
+        <div class="v tag-paper">${isFinite(c.vouchersDayPaper)?fmt(c.vouchersDayPaper):'∞'}</div>
+      </div>
+    `;
+
+    let html = `<thead><tr><th>Tier</th>
+      <th class="col-momo">Per-Tier Vouchers (MoMo)</th>
+      <th class="col-paper">Per-Tier Vouchers (Paper)</th>
+      </tr></thead><tbody>`;
+    DAILY_TIERS.forEach(k=>{
+      html += `<tr><td>${TIERS[k].label}</td>
+        <td class="col-momo">${isFinite(c.perTierMoMo[k])?fmt(c.perTierMoMo[k]):'∞'}</td>
+        <td class="col-paper">${isFinite(c.perTierPaper[k])?fmt(c.perTierPaper[k]):'∞'}</td>
+        </tr>`;
+    });
+    html += "</tbody>";
+    document.getElementById("mixTable").innerHTML = html;
+  }
+
+  function renderSubs(c){
+    let html = `<thead><tr>
+      <th>Tier</th>
+      <th title="${tooltipFor('netMoMo')}" class="col-momo">Net (MoMo)</th>
+      <th title="${tooltipFor('subsMoMo')}" class="col-momo">Subs/Month (MoMo)</th>
+      <th title="${tooltipFor('netPaper')}" class="col-paper">Net (Paper)</th>
+      <th title="${tooltipFor('subsPaper')}" class="col-paper">Subs/Month (Paper)</th>
+      </tr></thead><tbody>`;
+    SUB_TIERS.forEach(k=>{
+      const t = c.tiers[k];
+      html += `<tr>
+        <td>${TIERS[k].label}</td>
+        <td class="col-momo">${t.netMoMo>0?fmt(t.netMoMo):'<span class="na">n/a</span>'}</td>
+        <td class="col-momo">${isFinite(t.subsMoMo)?fmt(t.subsMoMo):'<span class="na">∞</span>'}</td>
+        <td class="col-paper">${t.netPaper>0?fmt(t.netPaper):'<span class="na">n/a</span>'}</td>
+        <td class="col-paper">${isFinite(t.subsPaper)?fmt(t.subsPaper):'<span class="na">∞</span>'}</td>
+        </tr>`;
+    });
+    html += "</tbody>";
+    document.getElementById("subsTable").innerHTML = html;
+  }
+
+  function renderVariants(c){
+    const rolling = {retail:6000, hrs:15};
+    const rollNetMoMo = rolling.retail*c.keepMoMo - state.withdrawalFee;
+    const rollNetPaper = rolling.retail*c.keepPaper;
+    const rollRate = (rolling.retail/rolling.hrs);
+
+    const p2pFee = 200;
+    const p2pNetMoMo = p2pFee*c.keepMoMo - state.withdrawalFee;
+    const p2pNetPaper = p2pFee*c.keepPaper;
+
+    document.getElementById("variantGrid").innerHTML = `
+      <div class="variant-card">
+        <h3>🔄 Rolling Weekly</h3>
+        <p>6,000 UGX / 15 active hours. Rolls over if renewed before weekly expiry.</p>
+        <div class="line"><span>Effective rate / hr</span><b>${fmt(rollRate)} UGX</b></div>
+        <div class="line"><span class="tag-momo">Net (MoMo)</span><b class="tag-momo">${rollNetMoMo>0?fmt(rollNetMoMo):'n/a'}</b></div>
+        <div class="line"><span class="tag-paper">Net (Paper)</span><b class="tag-paper">${fmt(rollNetPaper)}</b></div>
+      </div>
+      <div class="variant-card">
+        <h3>🤝 P2P Splicing</h3>
+        <p>Share ≤1hr for 200 fee. Buyout 1hr at 30-min cost (max 3×).</p>
+        <div class="line"><span class="tag-momo">Net per 200 fee (MoMo)</span><b class="tag-momo">${p2pNetMoMo>0?fmt(p2pNetMoMo):'n/a'}</b></div>
+        <div class="line"><span class="tag-paper">Net per 200 fee (Paper)</span><b class="tag-paper">${fmt(p2pNetPaper)}</b></div>
+      </div>
+      <div class="variant-card">
+        <h3>⬆ Token Upgrade</h3>
+        <p>From 4hr (500): +500 upgrades to 12hr (minus used), +1,000 upgrades to 24hr (minus used).</p>
+        <p style="margin-top:8px;"><b>Example:</b> Customer used 1hr of a 4hr token, then upgrades to 24hr.
+        Extra paid = 1,000 UGX minus credit for the 3 unused hours of the original token (pro-rated).
+        Operator nets the incremental 1,000 UGX at the same keep rate as a normal sale.</p>
+      </div>
+    `;
+  }
+
+  function renderSparkline(c){
+    const canvas = document.getElementById("sparkline");
+    const dpr = window.devicePixelRatio||1;
+    const cssW = canvas.clientWidth || 800, cssH = 220;
+    canvas.width = cssW*dpr; canvas.height = cssH*dpr;
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,cssW,cssH);
+
+    const maxPower = 400000, step = 20000;
+    const pts = [];
+    for (let p=0; p<=maxPower; p+=step){
+      const monthlyFixedP = state.backhaul + p;
+      const dailyFixedP = monthlyFixedP/30;
+      const vM = c.blendedNetMoMo>0 ? Math.ceil(dailyFixedP/c.blendedNetMoMo) : NaN;
+      const vP = c.blendedNetPaper>0 ? Math.ceil(dailyFixedP/c.blendedNetPaper) : NaN;
+      pts.push({p, vM, vP});
+    }
+    const maxV = Math.max(...pts.map(pt=>Math.max(pt.vM||0, pt.vP||0)), 10);
+    const padL=42, padB=22, padT=10, padR=10;
+    const plotW = cssW-padL-padR, plotH = cssH-padT-padB;
+    const xFor = p => padL + (p/maxPower)*plotW;
+    const yFor = v => padT + plotH - (v/maxV)*plotH;
+
+    // axes
+    ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--border');
+    ctx.lineWidth=1;
+    ctx.beginPath();
+    ctx.moveTo(padL, padT); ctx.lineTo(padL, padT+plotH); ctx.lineTo(padL+plotW, padT+plotH);
+    ctx.stroke();
+
+    ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--text-dim');
+    ctx.font = "10px monospace";
+    for (let p=0; p<=maxPower; p+=100000){
+      const x = xFor(p);
+      ctx.fillText((p/1000)+"k", x-10, cssH-6);
+    }
+    ctx.fillText("0", padL-16, padT+plotH+4);
+    ctx.fillText(Math.round(maxV), padL-32, padT+8);
+
+    function drawLine(key, color){
+      ctx.strokeStyle = color; ctx.lineWidth=2; ctx.beginPath();
+      pts.forEach((pt,i)=>{
+        const v = pt[key];
+        if (isNaN(v)) return;
+        const x = xFor(pt.p), y = yFor(v);
+        if (i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+      });
+      ctx.stroke();
+    }
+    const momoColor = getComputedStyle(document.documentElement).getPropertyValue('--momo');
+    const paperColor = getComputedStyle(document.documentElement).getPropertyValue('--paper');
+    const accentColor = getComputedStyle(document.documentElement).getPropertyValue('--accent');
+    drawLine("vM", momoColor);
+    drawLine("vP", paperColor);
+
+    // current power marker
+    const curX = xFor(clamp(state.power,0,maxPower));
+    ctx.strokeStyle = accentColor; ctx.setLineDash([4,3]);
+    ctx.beginPath(); ctx.moveTo(curX, padT); ctx.lineTo(curX, padT+plotH); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  function renderAll(){
+    const c = calc();
+    renderSummary(c);
+    renderBreakEven(c);
+    renderMixSection(c);
+    renderSubs(c);
+    renderVariants(c);
+    renderSparkline(c);
+    updateHash();
+  }
+
+  // ---------- hash state ----------
+  function updateHash(){
+    const p = state.prices;
+    const parts = [
+      "backhaul="+state.backhaul,
+      "power="+state.power,
+      "tax="+state.taxRate,
+      "momo="+state.momoFee,
+      "paper="+state.paperFee,
+      "withdrawal="+state.withdrawalFee,
+      "mix="+DAILY_TIERS.map(k=>round1(state.mix[k])).join(","),
+      "prices="+TIER_ORDER.map(k=>p[k]).join(",")
+    ];
+    history.replaceState(null, "", "#"+parts.join("&"));
+  }
+
+  function parseHash(){
+    if (!location.hash || location.hash.length<2) return false;
+    const str = location.hash.substring(1);
+    const kv = {};
+    str.split("&").forEach(pair=>{
+      const [k,v] = pair.split("=");
+      if (k && v!==undefined) kv[k]=decodeURIComponent(v);
+    });
+    if (Object.keys(kv).length===0) return false;
+
+    if (kv.backhaul!==undefined && kv.power!==undefined){
+      state.backhaul = parseFloat(kv.backhaul);
+      state.power = parseFloat(kv.power);
+    } else if (kv.fixed!==undefined){
+      state.power = DEFAULTS.power;
+      state.backhaul = parseFloat(kv.fixed) - state.power;
+    }
+    if (kv.tax!==undefined) state.taxRate = parseFloat(kv.tax);
+    if (kv.momo!==undefined) state.momoFee = parseFloat(kv.momo);
+    if (kv.paper!==undefined) state.paperFee = parseFloat(kv.paper);
+    if (kv.withdrawal!==undefined) state.withdrawalFee = parseFloat(kv.withdrawal);
+    if (kv.mix!==undefined){
+      const m = kv.mix.split(",").map(Number);
+      if (m.length===3){ state.mix.d4=m[0]; state.mix.d12=m[1]; state.mix.d24=m[2]; }
+    }
+    if (kv.prices!==undefined){
+      const pr = kv.prices.split(",").map(Number);
+      TIER_ORDER.forEach((k,i)=>{ if (!isNaN(pr[i])) state.prices[k]=pr[i]; });
+    }
+    return true;
+  }
+
+  // ---------- sync top-level inputs from state ----------
+  function syncTopInputs(){
+    document.getElementById("backhaul").value = state.backhaul;
+    document.getElementById("power").value = state.power;
+    document.getElementById("taxRate").value = round1(state.taxRate*100);
+    document.getElementById("momoFee").value = round1(state.momoFee*100);
+    document.getElementById("paperFee").value = round1(state.paperFee*100);
+    document.getElementById("withdrawalFee").value = state.withdrawalFee;
+    buildPriceInputs();
+    buildMixInputs();
+    syncMixUI();
+  }
+
+  // ---------- event wiring ----------
+  document.getElementById("backhaul").addEventListener("input", e=>{ state.backhaul = parseFloat(e.target.value)||0; renderAll(); });
+  document.getElementById("power").addEventListener("input", e=>{ state.power = parseFloat(e.target.value)||0; renderAll(); });
+  document.getElementById("taxRate").addEventListener("input", e=>{ state.taxRate = (parseFloat(e.target.value)||0)/100; renderAll(); });
+  document.getElementById("momoFee").addEventListener("input", e=>{ state.momoFee = (parseFloat(e.target.value)||0)/100; renderAll(); });
+  document.getElementById("paperFee").addEventListener("input", e=>{ state.paperFee = (parseFloat(e.target.value)||0)/100; renderAll(); });
+  document.getElementById("withdrawalFee").addEventListener("input", e=>{ state.withdrawalFee = parseFloat(e.target.value)||0; renderAll(); });
+
+  document.getElementById("resetBtn").addEventListener("click", ()=>{
+    state = JSON.parse(JSON.stringify(DEFAULTS));
+    location.hash = "";
+    syncTopInputs();
+    renderAll();
+  });
+
+  document.getElementById("themeToggle").addEventListener("click", ()=>{
+    const html = document.documentElement;
+    const cur = html.getAttribute("data-theme");
+    html.setAttribute("data-theme", cur==="dark" ? "light" : "dark");
+    localStorage.setItem("wisp-theme", html.getAttribute("data-theme"));
+    renderAll(); // repaint canvas with new colors
+  });
+
+  document.getElementById("shareBtn").addEventListener("click", ()=>{
+    updateHash();
+    navigator.clipboard?.writeText(location.href).then(()=>{
+      const btn = document.getElementById("shareBtn");
+      const old = btn.textContent;
+      btn.textContent = "✓ Copied!";
+      setTimeout(()=>btn.textContent=old, 1500);
+    }).catch(()=>alert("URL: "+location.href));
+  });
+
+  document.getElementById("exportBtn").addEventListener("click", ()=>{
+    const blob = new Blob([JSON.stringify(state,null,2)], {type:"application/json"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "wisp-config.json";
+    a.click();
+  });
+
+  document.getElementById("importBtn").addEventListener("click", ()=>{
+    document.getElementById("importFile").click();
+  });
+  document.getElementById("importFile").addEventListener("change", e=>{
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev=>{
+      try{
+        const data = JSON.parse(ev.target.result);
+        state = Object.assign(JSON.parse(JSON.stringify(DEFAULTS)), data);
+        state.prices = Object.assign({}, DEFAULTS.prices, data.prices||{});
+        state.mix = Object.assign({}, DEFAULTS.mix, data.mix||{});
+        syncTopInputs();
+        renderAll();
+      }catch(err){ alert("Invalid JSON config file."); }
+    };
+    reader.readAsText(file);
+  });
+
+  document.getElementById("printBtn").addEventListener("click", ()=> window.print());
+
+  window.addEventListener("resize", ()=>{ renderAll(); });
+
+  // ---------- init ----------
+  const savedTheme = localStorage.getItem("wisp-theme");
+  if (savedTheme) document.documentElement.setAttribute("data-theme", savedTheme);
+
+  parseHash();
+  syncTopInputs();
+  renderAll();
+
+})();
+</script>
+</body>
+</html>

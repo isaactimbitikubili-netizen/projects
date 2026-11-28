@@ -1,0 +1,23 @@
+# Raw exports and row-level data stay local (customer PII)
+raw/
+media/
+analysis/xenfi_sales_master.csv
+analysis/customer_summary.csv
+analysis/usage_top_customers.csv
+analysis/float_ledger.csv
+analysis/disbursement_summary.csv
+analysis/quality_flags.csv
+analysis/asset_register.csv
+
+# Parent repo ignores *.csv; keep only aggregate, non-PII tables
+!analysis/daily_sales.csv
+!analysis/daily_tracking.csv
+!analysis/monthly_summary.csv
+!analysis/monthly_pnl.csv
+!analysis/package_summary.csv
+!analysis/channel_summary.csv
+!analysis/float_summary.csv
+!analysis/mm_fee_impact.csv
+!analysis/metrics_dictionary.csv
+!analysis/reference_bom.csv
+!analysis/scorecard.csv

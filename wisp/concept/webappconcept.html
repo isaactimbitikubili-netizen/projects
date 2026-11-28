@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Hotspot Login | Internet Access</title>
+  <style>
+    :root {
+      --primary: #0052cc;
+      --primary-dark: #003d99;
+      --accent: #ff9900;
+      --bg: #f4f6f9;
+      --card-bg: #ffffff;
+      --text: #172b4d;
+      --text-muted: #5e6c84;
+      --border: #dfe1e6;
+      --success: #36b37e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif; }
+    body { background-color: var(--bg); color: var(--text); line-height: 1.4; padding: 12px; display: flex; justify-content: center; }
+    .container { width: 100%; max-width: 480px; margin: 0 auto; }
+
+    /* Header & Language Switcher */
+    header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: var(--card-bg); border-radius: 12px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    .brand { font-size: 1.2rem; font-weight: 800; color: var(--primary); letter-spacing: -0.5px; }
+    .lang-switcher { display: flex; gap: 4px; background: #ebecf0; padding: 3px; border-radius: 8px; }
+    .lang-btn { border: none; background: transparent; padding: 6px 12px; font-weight: 600; border-radius: 6px; cursor: pointer; font-size: 0.85rem; color: var(--text-muted); }
+    .lang-btn.active { background: var(--card-bg); color: var(--primary); box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+
+    /* Live Session Clock */
+    .session-clock { background: #deebff; border: 1px solid #b3d4ff; color: var(--primary-dark); padding: 10px 14px; border-radius: 10px; margin-bottom: 12px; font-size: 0.85rem; display: flex; justify-content: space-between; align-items: center; }
+    .clock-time { font-weight: 700; font-family: monospace; font-size: 1rem; }
+
+    /* Interactive Calculator Section */
+    .calc-card { background: var(--card-bg); border-radius: 12px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); border: 1px solid var(--border); }
+    .calc-title { font-size: 0.95rem; font-weight: 700; margin-bottom: 10px; color: var(--primary); }
+    .calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .calc-group label { font-size: 0.75rem; color: var(--text-muted); font-weight: 600; display: block; margin-bottom: 4px; }
+    .calc-group select { width: 100%; padding: 8px; border-radius: 6px; border: 1px solid var(--border); font-size: 0.85rem; background: #fff; }
+    .calc-result { background: #e3fcef; border: 1px solid #abf5d1; color: #006644; padding: 10px; border-radius: 8px; font-size: 0.85rem; text-align: center; font-weight: 600; }
+    .calc-result span { font-weight: 800; text-decoration: underline; }
+
+    /* Pricing Ladder & Tabs */
+    .tabs { display: flex; border-bottom: 2px solid var(--border); margin-bottom: 12px; }
+    .tab { flex: 1; text-align: center; padding: 10px; font-weight: 700; font-size: 0.85rem; color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -2px; }
+    .tab.active { color: var(--primary); border-color: var(--primary); }
+
+    .pass-card { background: var(--card-bg); border-radius: 12px; padding: 14px; margin-bottom: 10px; border: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; position: relative; transition: border-color 0.2s; }
+    .pass-card.popular { border: 2px solid var(--accent); }
+    .badge { position: absolute; top: -10px; right: 14px; background: var(--accent); color: #fff; font-size: 0.65rem; font-weight: 800; padding: 2px 8px; border-radius: 10px; text-transform: uppercase; }
+
+    .pass-info { flex: 1; }
+    .pass-title { font-weight: 700; font-size: 0.95rem; }
+    .pass-meta { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
+    .pass-cap { font-size: 0.7rem; color: var(--success); font-weight: 600; margin-top: 4px; }
+
+    .pass-pricing { text-align: right; }
+    .price-tag { font-size: 1.05rem; font-weight: 800; color: var(--text); }
+    .per-day { font-size: 0.7rem; color: var(--text-muted); font-weight: 600; }
+    .buy-btn { margin-top: 6px; background: var(--primary); color: #fff; border: none; padding: 6px 14px; font-size: 0.8rem; font-weight: 700; border-radius: 6px; cursor: pointer; width: 100%; }
+    .buy-btn:active { background: var(--primary-dark); }
+
+    /* Purchase Modal / Payment Form */
+    .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(9, 30, 66, 0.5); justify-content: center; align-items: flex-end; z-index: 100; }
+    .modal.open { display: flex; }
+    .modal-content { background: var(--card-bg); width: 100%; max-width: 480px; border-radius: 16px 16px 0 0; padding: 20px; animation: slideUp 0.25s ease-out; }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 6px; }
+    .form-group input { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.95rem; }
+
+    .btn-submit { width: 100%; background: var(--success); color: #fff; border: none; padding: 12px; font-size: 1rem; font-weight: 800; border-radius: 8px; cursor: pointer; }
+    .btn-close { width: 100%; background: transparent; border: none; padding: 10px; color: var(--text-muted); font-weight: 600; margin-top: 6px; cursor: pointer; }
+
+    /* Footer policy note */
+    footer { font-size: 0.7rem; color: var(--text-muted); text-align: center; margin-top: 16px; padding: 0 8px; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Header with Language Toggle -->
+  <header>
+    <div class="brand">Xen-Fi Hotspot</div>
+    <div class="lang-switcher">
+      <button class="lang-btn active" id="btn-en" onclick="setLanguage('en')">EN</button>
+      <button class="lang-btn" id="btn-lg" onclick="setLanguage('lg')">LG</button>
+    </div>
+  </header>
+
+  <!-- Live Clock and Activation Status -->
+  <div class="session-clock">
+    <div>
+      <div id="txt-status-title" style="font-size:0.75rem; text-transform:uppercase; font-weight:700;">System Time</div>
+      <div id="txt-status-desc" style="font-size:0.7rem;">Clock runs continuously once activated</div>
+    </div>
+    <div class="clock-time" id="live-clock">00:00:00</div>
+  </div>
+
+  <!-- Interactive Value & Savings Calculator -->
+  <div class="calc-card">
+    <div class="calc-title" id="txt-calc-title">💰 Smart Savings Calculator</div>
+    <div class="calc-grid">
+      <div class="calc-group">
+        <label id="lbl-calc-days">Days needed:</label>
+        <select id="calc-days" onchange="runCalculator()">
+          <option value="7">7 Days (1 Week)</option>
+          <option value="30" selected>30 Days (1 Month)</option>
+        </select>
+      </div>
+      <div class="calc-group">
+        <label id="lbl-calc-dev">Devices sharing:</label>
+        <select id="calc-devices" onchange="runCalculator()">
+          <option value="1">1 Device (Uno)</option>
+          <option value="2">2 Devices (Duo)</option>
+          <option value="3">3 Devices (Trio)</option>
+        </select>
+      </div>
+    </div>
+    <div class="calc-result" id="calc-output">
+      Loading value...
+    </div>
+  </div>
+
+  <!-- Pricing Pass Ladder Tabs -->
+  <div class="tabs">
+    <div class="tab active" id="tab-long" onclick="switchTab('long')">Long Term (Best Value)</div>
+    <div class="tab" id="tab-daily" onclick="switchTab('daily')">Daily Passes</div>
+  </div>
+
+  <!-- Long Term Passes (Weekly & Monthly - Uno, Duo, Trio) -->
+  <div id="view-long">
+    <!-- Weekly Passes -->
+    <div class="pass-card popular">
+      <div class="badge" id="bdg-best-week">Best Weekly</div>
+      <div class="pass-info">
+        <div class="pass-title" id="txt-w1-title">Weekly Uno (1 Device)</div>
+        <div class="pass-meta">168 Hours (7 Days)</div>
+        <div class="pass-cap">Daily Cap: 3 GB / day</div>
+      </div>
+      <div class="pass-pricing">
+        <div class="price-tag">UGX 5,000</div>
+        <div class="per-day">UGX 714 / day</div>
+        <button class="buy-btn" onclick="openPayment('Weekly Uno', 5000)">Select</button>
+      </div>
+    </div>
+
+    <div class="pass-card">
+      <div class="pass-info">
+        <div class="pass-title">Weekly Duo (2 Devices)</div>
+        <div class="pass-meta">168 Hours | Shared Pool</div>
+        <div class="pass-cap">Daily Cap: 5 GB / day</div>
+      </div>
+      <div class="pass-pricing">
+        <div class="price-tag">UGX 7,000</div>
+        <div class="per-day">UGX 500 / device/day</div>
+        <button class="buy-btn" onclick="openPayment('Weekly Duo', 7000)">Select</button>
+      </div>
+    </div>
+
+    <div class="pass-card">
+      <div class="pass-info">
+        <div class="pass-title">Weekly Trio (3 Devices)</div>
+        <div class="pass-meta">168 Hours | Shared Pool</div>
+        <div class="pass-cap">Daily Cap: 6 GB / day</div>
+      </div>
+      <div class="pass-pricing">
+        <div class="price-tag">UGX 9,000</div>
+        <div class="per-day">UGX 428 / device/day</div>
+        <button class="buy-btn" onclick="openPayment('Weekly Trio', 9000)">Select</button>
+      </div>
+    </div>
+
+    <!-- Monthly Passes -->
+    <div class="pass-card popular" style="margin-top: 14px;">
+      <div class="badge" id="bdg-max-save">Max Savings</div>
+      <div class="pass-info">
+        <div class="pass-title" id="txt-m1-title">Monthly Uno (1 Device)</div>
+        <div class="pass-meta">720 Hours (30 Days)</div>
+        <div class="pass-cap">Daily Cap: 3 GB / day</div>
+      </div>
+      <div class="pass-pricing">
+        <div class="price-tag">UGX 18,000</div>
+        <div class="per-day">UGX 600 / day</div>
+        <button class="buy-btn" onclick="openPayment('Monthly Uno', 18000)">Select</button>
+      </div>
+    </div>
+
+    <div class="pass-card">
+      <div class="pass-info">
+        <div class="pass-title">Monthly Duo (2 Devices)</div>
+        <div class="pass-meta">720 Hours | Shared Pool</div>
+        <div class="pass-cap">Daily Cap: 5 GB / day</div>
+      </div>
+      <div class="pass-pricing">
+        <div class="price-tag">UGX 25,000</div>
+        <div class="per-day">UGX 416 / device/day</div>
+        <button class="buy-btn" onclick="openPayment('Monthly Duo', 25000)">Select</button>
+      </div>
+    </div>
+
+    <div class="pass-card">
+      <div class="pass-info">
+        <div class="pass-title">Monthly Trio (3 Devices)</div>
+        <div class="pass-meta">720 Hours | Shared Pool</div>
+        <div class="pass-cap">Daily Cap: 6 GB / day</div>
+      </div>
+      <div class="pass-pricing">
+        <div class="price-tag">UGX 31,000</div>
+        <div class="per-day">UGX 344 / device/day</div>
+        <button class="buy-btn" onclick="openPayment('Monthly Trio', 31000)">Select</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Daily Passes View -->
+  <div id="view-daily" style="display: none;">
+    <div class="pass-card">
+      <div class="pass-info">
+        <div class="pass-title">Daily Lite (1 Device)</div>
+        <div class="pass-meta">4 Hours</div>
+        <div class="pass-cap">Cap: 1 GB</div>
+      </div>
+      <div class="pass-pricing">
+        <div class="price-tag">UGX 500</div>
+        <div class="per-day">UGX 500 / day</div>
+        <button class="buy-btn" onclick="openPayment('Daily Lite', 500)">Select</button>
+      </div>
+    </div>
+
+    <div class="pass-card">
+      <div class="pass-info">
+        <div class="pass-title">Daily Plus (1 Device)</div>
+        <div class="pass-meta">12 Hours</div>
+        <div class="pass-cap">Cap: 2 GB</div>
+      </div>
+      <div class="pass-pricing">
+        <div class="price-tag">UGX 1,000</div>
+        <div class="per-day">UGX 1,000 / day</div>
+        <button class="buy-btn" onclick="openPayment('Daily Plus', 1000)">Select</button>
+      </div>
+    </div>
+
+    <div class="pass-card">
+      <div class="pass-info">
+        <div class="pass-title">Daily Max (1 Device)</div>
+        <div class="pass-meta">24 Hours</div>
+        <div class="pass-cap">Cap: 3 GB</div>
+      </div>
+      <div class="pass-pricing">
+        <div class="price-tag">UGX 1,500</div>
+        <div class="per-day">UGX 1,500 / day</div>
+        <button class="buy-btn" onclick="openPayment('Daily Max', 1500)">Select</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Policy Footnote -->
+  <footer>
+    <p id="txt-policy-1">⚡ Speed: 3 Mbps (Bursts to 10 Mbps). Over-cap drops to 1 Mbps for basic messaging.</p>
+    <p id="txt-policy-2" style="margin-top: 4px;">⏱ Clock starts on first login and runs continuously. Non-pausable.</p>
+  </footer>
+</div>
+
+<!-- Xen-Fi Mobile Money Checkout Modal -->
+<div class="modal" id="payModal">
+  <div class="modal-content">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h3 id="modal-pass-title" style="font-size:1.1rem;">Pass Selected</h3>
+      <span id="modal-pass-price" style="font-weight:800; color:var(--primary); font-size:1.1rem;">UGX 0</span>
+    </div>
+
+    <!-- Standard Router Parameters (MikroTik / Xen-Fi RADIUS session handoff) -->
+    <form id="xenfi-form" action="/login" method="post">
+      <input type="hidden" name="dst" id="param-dst" value="" />
+      <input type="hidden" name="popup" value="true" />
+      <input type="hidden" name="mac" id="param-mac" value="" />
+      <input type="hidden" name="ip" id="param-ip" value="" />
+
+      <div class="form-group">
+        <label id="lbl-phone">MTN or Airtel Phone Number:</label>
+        <input type="tel" id="phone" name="username" placeholder="077XXXXXXX / 070XXXXXXX" required />
+      </div>
+
+      <button type="button" class="btn-submit" onclick="submitXenFiPayment()" id="btn-pay-now">Pay with Mobile Money</button>
+      <button type="button" class="btn-close" onclick="closePayment()" id="btn-cancel">Cancel</button>
+    </form>
+  </div>
+</div>
+
+<script>
+  // 1. DYNAMIC ROUTER PARAMETER EXTRACTION (MikroTik / Xen-Fi RADIUS Redirect)
+  function getUrlParam(param) {
+    const searchParams = new URLSearchParams(window.location.search);
+    return searchParams.get(param) || '';
+  }
+  document.getElementById('param-mac').value = getUrlParam('mac');
+  document.getElementById('param-ip').value = getUrlParam('ip');
+  document.getElementById('param-dst').value = getUrlParam('link-orig') || getUrlParam('dst');
+
+  // 2. LIVE CLOCK (Continuous Ticking)
+  function updateClock() {
+    const now = new Date();
+    const hrs = String(now.getHours()).padStart(2, '0');
+    const mins = String(now.getMinutes()).padStart(2, '0');
+    const secs = String(now.getSeconds()).padStart(2, '0');
+    document.getElementById('live-clock').textContent = `${hrs}:${mins}:${secs}`;
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  // 3. INTERNATIONALIZATION (EN & LG TEXT DICTIONARY)
+  const i18n = {
+    en: {
+      statusDesc: "Clock runs continuously once activated",
+      calcTitle: "💰 Smart Savings Calculator",
+      lblDays: "Days needed:",
+      lblDev: "Devices sharing:",
+      tabLong: "Long Term (Best Value)",
+      tabDaily: "Daily Passes",
+      bestWeek: "Best Weekly",
+      maxSave: "Max Savings",
+      policy1: "⚡ Speed: 3 Mbps (Bursts to 10 Mbps). Over-cap drops to 1 Mbps for basic messaging.",
+      policy2: "⏱ Clock starts on first login and runs continuously. Non-pausable.",
+      lblPhone: "MTN or Airtel Phone Number:",
+      btnPay: "Pay with Mobile Money",
+      btnCancel: "Cancel",
+      opt7Days: "7 Days (1 Week)",
+      opt30Days: "30 Days (1 Month)",
+      calcRes: (dailyCost, passCost, savings, percent) =>
+        `Daily passes cost <b>UGX ${dailyCost.toLocaleString()}</b>.<br/>Buy Pass for <b>UGX ${passCost.toLocaleString()}</b> and save <span>UGX ${savings.toLocaleString()} (${percent}% OFF)</span>!`
+    },
+    lg: {
+      statusDesc: "Esaawa etambula obutakoma bw'otandika ush",
+      calcTitle: "💰 Bala Okuterekera Wo",
+      lblDays: "Enaku z'wetaaga:",
+      lblDev: "Esimu/Kompuyuta ezigabana:",
+      tabLong: "Ez'ekiseera Ekigazi (Ezeeyi)",
+      tabDaily: "Ez'olunaku Zaabulijjo",
+      bestWeek: "Ssabbiiti Entufu",
+      maxSave: "Ozutereka Nnyo",
+      policy1: "⚡ Embiro: 3 Mbps (Ezina 10 Mbps). Bw'umalako data edda ku 1 Mbps okukola WhatsApp.",
+      policy2: "⏱ Esaawa etandikira ku kuteekako kusookera ddala. Ogiggala muggu.",
+      lblPhone: "Namba y'essimu eya MTN oba Airtel:",
+      btnPay: "Sasula n'Essimu (Mobile Money)",
+      btnCancel: "Ddayyo",
+      opt7Days: "Enaku 7 (Ssabbiiti 1)",
+      opt30Days: "Enaku 30 (Mwezi 1)",
+      calcRes: (dailyCost, passCost, savings, percent) =>
+        `Ez'olunaku zikutwala <b>UGX ${dailyCost.toLocaleString()}</b>.<br/>Gula Pasi ya <b>UGX ${passCost.toLocaleString()}</b> otereke <span>UGX ${savings.toLocaleString()} (${percent}% Z'oteredde)</span>!`
+    }
+  };
+
+  let currentLang = 'en';
+
+  function setLanguage(lang) {
+    currentLang = lang;
+    document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+    document.getElementById('btn-lg').classList.toggle('active', lang === 'lg');
+
+    const t = i18n[lang];
+    document.getElementById('txt-status-desc').textContent = t.statusDesc;
+    document.getElementById('txt-calc-title').textContent = t.calcTitle;
+    document.getElementById('lbl-calc-days').textContent = t.lblDays;
+    document.getElementById('lbl-calc-dev').textContent = t.lblDev;
+    document.getElementById('tab-long').textContent = t.tabLong;
+    document.getElementById('tab-daily').textContent = t.tabDaily;
+    document.getElementById('bdg-best-week').textContent = t.bestWeek;
+    document.getElementById('bdg-max-save').textContent = t.maxSave;
+    document.getElementById('txt-policy-1').textContent = t.policy1;
+    document.getElementById('txt-policy-2').textContent = t.policy2;
+    document.getElementById('lbl-phone').textContent = t.lblPhone;
+    document.getElementById('btn-pay-now').textContent = t.btnPay;
+    document.getElementById('btn-cancel').textContent = t.btnCancel;
+
+    runCalculator();
+  }
+
+  // 4. VALUE & SAVINGS CALCULATOR LOGIC
+  function runCalculator() {
+    const days = parseInt(document.getElementById('calc-days').value);
+    const devices = parseInt(document.getElementById('calc-devices').value);
+
+    // Base benchmark: Daily Max (1,500 UGX/day per device)
+    const dailyBaseRate = 1500;
+    const totalDailyBaseline = dailyBaseRate * days * devices;
+
+    let passCost = 0;
+    if (days === 7) {
+      if (devices === 1) passCost = 5000;
+      else if (devices === 2) passCost = 7000;
+      else if (devices === 3) passCost = 9000;
+    } else if (days === 30) {
+      if (devices === 1) passCost = 18000;
+      else if (devices === 2) passCost = 25000;
+      else if (devices === 3) passCost = 31000;
+    }
+
+    const savings = totalDailyBaseline - passCost;
+    const percentSavings = Math.round((savings / totalDailyBaseline) * 100);
+
+    const t = i18n[currentLang];
+    document.getElementById('calc-output').innerHTML = t.calcRes(totalDailyBaseline, passCost, savings, percentSavings);
+  }
+
+  // Initial calculation run
+  runCalculator();
+
+  // 5. TAB SWITCHING
+  function switchTab(view) {
+    document.getElementById('tab-long').classList.toggle('active', view === 'long');
+    document.getElementById('tab-daily').classList.toggle('active', view === 'daily');
+    document.getElementById('view-long').style.display = view === 'long' ? 'block' : 'none';
+    document.getElementById('view-daily').style.display = view === 'daily' ? 'block' : 'none';
+  }
+
+  // 6. MODAL & XEN-FI PAYMENT HANDOFF
+  let selectedPassName = '';
+  let selectedPassPrice = 0;
+
+  function openPayment(name, price) {
+    selectedPassName = name;
+    selectedPassPrice = price;
+    document.getElementById('modal-pass-title').textContent = name;
+    document.getElementById('modal-pass-price').textContent = `UGX ${price.toLocaleString()}`;
+    document.getElementById('payModal').classList.add('open');
+  }
+
+  function closePayment() {
+    document.getElementById('payModal').classList.remove('open');
+  }
+
+  function submitXenFiPayment() {
+    const phone = document.getElementById('phone').value.trim();
+    if (!phone || phone.length < 10) {
+      alert(currentLang === 'en' ? 'Please enter a valid phone number.' : 'Nsobola kusaba namba y\'essimu entufu.');
+      return;
+    }
+
+    // Submit form payload to local router script or directly to Xen-Fi payment bridge API
+    document.getElementById('xenfi-form').submit();
+  }
+</script>
+</body>
+</html>

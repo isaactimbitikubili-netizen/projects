@@ -1,0 +1,29 @@
+tier,category,item,spec,qty,unit_ugx,total_ugx,notes
+0,Edge router,MikroTik L009UiGS-2HaxD,800MHz dual-core / 512MB / 8x GbE / 2.5G SFP / WiFi6,1,650000,650000,Or hAP ac3 at ~530k for a tighter budget
+0,Access point,TP-Link EAP225-Outdoor,AC1200 2x2 / 5GHz / PoE / Omada,2,400000,800000,5GHz backhaul + client access; avoid 2.4GHz-only
+0,Switch,8-port gigabit PoE switch,802.3af/at / 110W budget,1,300000,300000,Powers APs and CPE
+0,Backhaul modem,4G/5G router or fibre ONT,Cat4+/5G / external antenna,1,250000,250000,Fibre ONT usually free with business line
+0,Power,100W solar + 50Ah LiFePO4 + controller,12V/24V / 8-12h runtime,1,600000,600000,Router + 2 APs ~20-30W
+0,Passive,Enclosure / surge / cable / connectors,IP65 / Cat6 / grounding,1,300000,300000,Do not skip surge protection
+0,Operations,Thermal voucher printer,Bluetooth/USB 58mm,1,150000,150000,For offline voucher resale
+0,Labour,Installation and site survey,1 day,1,300000,300000,
+0,TOTAL,,,,,3350000,Indicative Kampala retail Nov 2026
+1,Edge router,MikroTik RB5009UG+S+IN,4-core ARM64 / 1GB / 7x GbE / 2.5G / 10G SFP+,1,950000,950000,Handles 500+ users and PPPoE/hotspot
+1,Access point,TP-Link EAP225-Outdoor,AC1200 2x2 / 5GHz / PoE,6,400000,2400000,Coverage per 2-3 APs per 100 users
+1,Switch,8-port gigabit PoE switch,802.3af/at / 110W,2,300000,600000,
+1,Backhaul,LTE failover router,4G Cat6 / dual SIM,1,300000,300000,Secondary WAN only
+1,Power,100W solar + 50Ah LiFePO4,12V/24V,2,600000,1200000,One per equipment cabinet
+1,Passive,Enclosure / surge / cable / connectors,IP65 / Cat6 / grounding,1,600000,600000,
+1,Labour,Installation and commissioning,2 days,1,600000,600000,
+1,TOTAL,,,,,6650000,Indicative; excludes fibre line rental
+2,Edge router,MikroTik RB5009 / CCR2004,Multi-site core / BGP / queues,1,1500000,1500000,
+2,Site router,MikroTik L009UiGS-2HaxD,Per-site edge,3,650000,1950000,
+2,Access point,TP-Link EAP225-Outdoor,AC1200 2x2 / 5GHz / PoE,12,400000,4800000,3 sites x 4 APs
+2,PtMP AP,MikroTik mANTBox 15s,5GHz 120-degree 15dBi sector,1,1070000,1070000,Block B / DFS
+2,CPE,MikroTik SXTsq Lite5,16dBi 5GHz CPE,10,180000,1800000,Subscriber links
+2,Switch,8-port gigabit PoE switch,802.3af/at,3,500000,1500000,
+2,Backhaul,Ubiquiti LiteBeam 5AC,PtP 5GHz 23dBi,2,640000,1280000,Primary PtP link
+2,Power,100W solar + 50Ah LiFePO4,12V/24V,3,600000,1800000,
+2,Passive,Enclosure / surge / cable / towers,3 sites,1,1500000,1500000,
+2,Labour,Installation and commissioning,5 days,1,1500000,1500000,
+2,TOTAL,,,,,18700000,Indicative; excludes fibre/agency wholesale

@@ -1,0 +1,6 @@
+event,rows,total_ugx,direction
+collection,488,564072.0,in
+disbursement,3,433000.0,out
+disbursement txn charges,3,5400.0,out
+txn charges,488,56407.9,out
+voucher txn charges,1112,33360.0,out

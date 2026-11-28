@@ -1,0 +1,7 @@
+package_id,package_label,sales,share_pct,gross_ugx,net_ugx,unit_price,price_basis,first_seen,last_seen,vouchers,gateway_sales
+god_is_able_nets__1hrs,Quick Pass,176,4.1,88000,79200,500,confirmed,2026-05-29,2026-11-26,0,176
+god_is_able_nets_daily_24hrs,Daily Normal 24hrs,4030,93.5,4030000,3839310,1000,confirmed,2026-05-28,2026-11-28,3033,997
+god_is_able_nets_daily_max_duo,Night Owl 11pm-6am,64,1.5,32000,28800,500,confirmed,2026-11-10,2026-11-28,0,64
+god_is_able_nets_daily_max_uno,Daily Smart (Standard),10,0.2,15000,13500,1500,confirmed,2026-11-10,2026-11-22,0,10
+god_is_able_nets_monthly_,Monthly Unlimited,7,0.2,175000,157500,25000,confirmed,2026-06-02,2026-09-04,0,7
+god_is_able_nets_weekly_,Weekly Unlimited,24,0.6,144216,129792,6009,confirmed,2026-06-06,2026-11-24,0,24

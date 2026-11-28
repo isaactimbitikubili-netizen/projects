@@ -1,0 +1,5 @@
+channel,sales,share_pct,gross_ugx,net_ugx,net_keep_pct,first_seen,last_seen
+Voucher,3033,70.4,3033000,2942010,97.0,2026-05-28,2026-11-28
+csul_gateway,1086,25.2,1298207,1168384,90.0,2026-05-28,2026-11-12
+iotec_gateway,30,0.7,27500,24750,90.0,2026-08-06,2026-11-24
+xenfi_pay_gateway,162,3.8,125509,112958,90.0,2026-11-12,2026-11-28
